@@ -33,11 +33,12 @@ import {
   Users,
   Wallet,
   ArrowRight,
-  ChevronRight,
+  BedDouble,
+  CalendarRange,
+  ChevronLeft,
   Menu,
   Plus,
   Search,
-  Stethoscope,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { ROLE_LABEL } from "@/lib/format";
@@ -54,6 +55,14 @@ import {
 import { LoadingState } from "@/components/bits";
 import { applyBrand, BrandTheme } from "@/components/brand-theme";
 import { SETTINGS_SECTIONS } from "@/components/settings/sections";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type Workplace =
   | "clinic"
@@ -64,6 +73,7 @@ type Workplace =
   | "pathology"
   | "physio"
   | "specialist"
+  | "hospital"
   | "other";
 
 type NavItem = {
@@ -160,6 +170,20 @@ const NAV: NavItem[] = [
     icon: ClipboardPlus,
     roles: ["practice_admin", "secretary", "doctor"],
     when: (kind: Workplace) => kind === "specialist",
+  },
+  {
+    href: "/beds",
+    label: "Beds",
+    icon: BedDouble,
+    roles: ["practice_admin", "secretary", "doctor"],
+    when: (kind: Workplace) => kind === "hospital",
+  },
+  {
+    href: "/shifts",
+    label: "Shifts",
+    icon: CalendarRange,
+    roles: ["practice_admin", "secretary", "doctor"],
+    when: (kind: Workplace) => kind === "hospital",
   },
   {
     href: "/money",
@@ -275,6 +299,8 @@ const PAGE_KIND: Record<string, Workplace> = {
   "/bench": "pathology",
   "/courses": "physio",
   "/referrals": "specialist",
+  "/beds": "hospital",
+  "/shifts": "hospital",
 };
 
 function workplaceBlocked(pathname: string, kind: Workplace) {
@@ -359,7 +385,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   ).map((item) => ({
     ...item,
     label:
-      item.href === "/today" && kind !== "clinic" && kind !== "pharmacy"
+      item.href === "/today" && kind !== "clinic" && kind !== "pharmacy" && kind !== "hospital"
         ? "The book"
         : item.label,
   }));
@@ -415,7 +441,6 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       ? hubFor(current)
       : undefined;
   const currentHub = items.find((item) => item.href === currentHubHref);
-  const currentPage = settingsPage?.title ?? current?.label ?? "Visit";
   const initials = me.user.name
     .split(" ")
     .filter(Boolean)
@@ -463,148 +488,174 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     </nav>
   );
 
+  const settingsItem = sidebar.find((item) => item.href === "/settings");
+  const pills = groups.flat().filter((item) => item.href !== "/settings");
+  const headerMark = logoUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element -- the practice's own uploaded logo
+    <img
+      src={logoUrl}
+      alt={practiceName}
+      title={practiceName}
+      className="max-h-8 w-auto max-w-[160px] object-contain"
+    />
+  ) : (
+    // eslint-disable-next-line @next/next/no-img-element -- vector brand logo, sharp at any size
+    <img
+      src="/brand/meerkat-health-primary.svg"
+      alt="Meerkat Health"
+      width={990}
+      height={220}
+      className="h-7 w-auto"
+    />
+  );
+  const roundButton =
+    "glass-pill flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-white";
+
   return (
-    <div className="min-h-svh bg-background lg:pl-[232px]">
+    <div className="app-backdrop min-h-svh">
       <a
         href="#main-content"
-        className="sr-only z-[100] rounded-lg bg-white p-3 text-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[100] rounded-full bg-white p-3 text-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
       <BrandTheme brand={me.practice?.brand} />
-      <aside className={`no-print fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col bg-sidebar text-sidebar-foreground lg:flex ${lightSidebar ? "border-r border-border" : ""}`}>
-        <Link
-          href="/home"
-          className={`flex h-14 shrink-0 items-center px-5 ${logoUrl ? "border-b border-border bg-white" : ""}`}
-          aria-label={`${practiceName} overview`}
-        >
-          {brandMark}
-        </Link>
-        {logoUrl ? null : (
-          <div className="mx-3 flex items-center gap-2.5 rounded-md border border-sidebar-border px-2.5 py-2">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded bg-sidebar-chip text-sidebar-chip-foreground">
-              <Stethoscope className="size-4" />
-            </span>
-            <div className="min-w-0">
-              <p
-                className="truncate text-[13px] font-bold leading-5"
-                title={practiceName}
-              >
-                {practiceName}
-              </p>
-              <p className="truncate text-xs leading-4 text-sidebar-muted">
-                {me.practice?.city || "Platform workspace"}
-              </p>
-            </div>
-          </div>
-        )}
-        <div className="sidebar-scroll flex-1 overflow-y-auto">
-          {navigation}
-        </div>
-        <div className="flex items-center gap-2.5 border-t border-sidebar-border px-4 py-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-bold">
-            {initials}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-bold leading-5">
-              {me.user.name}
-            </p>
-            <p className="text-xs leading-4 text-sidebar-muted">
-              {ROLE_LABEL[role]}
-            </p>
-          </div>
-          <button
-            onClick={leave}
-            aria-label="Sign out"
-            title="Sign out"
-            className="rounded-md p-2 text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground"
-          >
-            <LogOut className="size-4" />
-          </button>
-        </div>
-      </aside>
       <div className="flex min-h-svh min-w-0 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-white/95 px-4 backdrop-blur-lg sm:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden"
+        <header className="no-print sticky top-0 z-30 px-4 pt-4 sm:px-8">
+          <div className="mx-auto flex max-w-[1360px] items-center gap-2 sm:gap-3">
+            <button
+              className={`${roundButton} lg:hidden`}
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
             >
               <Menu className="size-5" />
-            </Button>
-            <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
-              <span className="hidden max-w-[220px] truncate text-muted-foreground sm:inline">
-                {practiceName}
-              </span>
-              <ChevronRight className="hidden size-3.5 text-muted-foreground/60 sm:block" />
-              {currentHub ? (
-                <>
-                  <Link
-                    href={currentHub.href}
-                    className="truncate text-muted-foreground hover:text-primary"
-                  >
-                    {currentHub.label}
-                  </Link>
-                  <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" />
-                </>
-              ) : null}
-              <span className="truncate font-bold">{currentPage}</span>
-            </div>
+            </button>
+            <Link
+              href="/home"
+              className="glass-pill flex h-12 min-w-0 shrink-0 items-center gap-3 rounded-full border-foreground/25! px-5"
+              aria-label={`${practiceName} overview`}
+            >
+              {headerMark}
+            </Link>
             {me.user.demoHint ? (
-              <span className="hidden rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800 sm:inline-flex">
+              <span className="hidden shrink-0 rounded-full bg-highlight px-3 py-1 text-xs text-highlight-foreground sm:inline-flex">
                 Demo data
               </span>
             ) : null}
-          </div>
-          <div className="flex items-center gap-3 sm:gap-4">
+            {connection.isWebSocketConnected ? null : (
+              <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs text-amber-900 sm:inline-flex">
+                <span className="size-1.5 animate-pulse rounded-full bg-amber-500" />
+                Reconnecting
+              </span>
+            )}
+            <div className="min-w-0 flex-1" />
+            <nav
+              aria-label="Main navigation"
+              className="glass-pill nav-scroll hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-full p-1 lg:flex"
+            >
+              {pills.map((item) => {
+                const active =
+                  matches(item.href) || currentHubHref === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className="nav-pill"
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            {settingsItem ? (
+              <Link
+                href={settingsItem.href}
+                aria-current={
+                  matches("/settings") || currentHubHref === "/settings"
+                    ? "page"
+                    : undefined
+                }
+                className="nav-pill glass-pill hidden h-12! gap-2 lg:inline-flex"
+              >
+                <Settings className="size-4" strokeWidth={1.8} />
+                {settingsItem.label}
+              </Link>
+            ) : null}
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex h-8 items-center gap-2 rounded-md border border-border bg-muted/60 px-2.5 text-[13px] text-muted-foreground transition-colors hover:border-primary/30 hover:bg-white md:w-64"
+              className={`${roundButton} xl:w-auto xl:gap-2 xl:px-4`}
               aria-label="Search patients and pages"
+              title="Search (Ctrl K)"
             >
-              <Search className="size-3.5" />
-              <span className="hidden flex-1 truncate text-left whitespace-nowrap md:inline">
-                Search patients or pages…
+              <Search className="size-4" />
+              <span className="hidden text-[13px] text-muted-foreground xl:inline">
+                Search
               </span>
-              <kbd className="hidden rounded border border-border bg-white px-1 text-[11px] md:inline">
+              <kbd className="hidden rounded-full bg-white px-1.5 text-[10.5px] text-muted-foreground xl:inline">
                 Ctrl K
               </kbd>
             </button>
-            <span
-              role="status"
-              className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex"
-            >
-              <span
-                className={`size-1.5 rounded-full ${connection.isWebSocketConnected ? "bg-emerald-500" : "bg-amber-500 animate-pulse"}`}
-              />
-              {connection.isWebSocketConnected ? "Connected" : "Reconnecting"}
-            </span>
-            <span className="flex items-center gap-2.5 md:border-l md:border-border md:pl-4" title={me.user.name}>
-              <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-[color-mix(in_srgb,var(--primary)_60%,#fff)] text-xs font-bold text-primary-foreground shadow-[0_4px_12px_-4px_var(--primary)] ring-2 ring-white">
-                {initials}
-              </span>
-              <span className="hidden leading-tight md:block">
-                <span className="block max-w-[140px] truncate text-[13px] font-bold">{me.user.name}</span>
-                <span className="block text-[11px] text-muted-foreground">{ROLE_LABEL[role]}</span>
-              </span>
-            </span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className={`${roundButton} relative`}
+                  aria-label={`${me.user.name}, account menu`}
+                  title={`${me.user.name} · ${connection.isWebSocketConnected ? "Connected" : "Reconnecting"}`}
+                >
+                  <span className="text-xs font-medium">{initials}</span>
+                  <span
+                    className={`absolute top-1 right-1 size-2.5 rounded-full ring-2 ring-white ${connection.isWebSocketConnected ? "bg-emerald-500" : "animate-pulse bg-amber-500"}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 rounded-2xl p-1.5">
+                <DropdownMenuLabel className="px-2.5 py-2 font-normal">
+                  <span className="block truncate text-sm font-medium text-foreground">
+                    {me.user.name}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {ROLE_LABEL[role]}
+                  </span>
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    {practiceName}
+                    {me.practice?.city ? ` · ${me.practice.city}` : ""}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={leave} className="rounded-xl">
+                  <LogOut className="size-4" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
+        <span role="status" className="sr-only">
+          {connection.isWebSocketConnected ? "Connected" : "Reconnecting"}
+        </span>
         <main
           id="main-content"
           tabIndex={-1}
-          className="workspace-content mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 outline-none sm:px-8 sm:py-8"
+          className="workspace-content mx-auto w-full max-w-[1360px] flex-1 px-4 pt-8 pb-10 outline-none sm:px-8"
         >
+          {currentHub && allowed(role, pathname, kind) ? (
+            <Link
+              href={currentHub.href}
+              className="no-print mb-3 inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"
+            >
+              <ChevronLeft className="size-3.5" />
+              {currentHub.label}
+            </Link>
+          ) : null}
           {allowed(role, pathname, kind) ? (
             children
           ) : (
             <>
               <div className="rounded-xl border border-border bg-white p-10 text-center">
                 <ShieldCheck className="mx-auto mb-4 size-8 text-primary" />
-                <h1 className="text-xl font-bold">Page unavailable</h1>
+                <h1 className="text-2xl font-light">Page unavailable</h1>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {workplaceBlocked(pathname, kind)
                     ? "This page belongs to a different workplace."
@@ -622,7 +673,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
-        <DialogContent className="inset-y-0 left-0 top-0 flex h-svh max-h-svh w-[290px] max-w-[85vw] translate-x-0 translate-y-0 flex-col overflow-y-auto rounded-none border-0 bg-sidebar p-0 text-sidebar-foreground sm:max-w-[290px]">
+        <DialogContent className="inset-y-0 left-0 top-0 flex h-svh max-h-svh w-[290px] max-w-[85vw] translate-x-0 translate-y-0 flex-col overflow-y-auto rounded-none rounded-r-[1.75rem] border-0 bg-sidebar p-0 text-sidebar-foreground sm:max-w-[290px]">
           <DialogHeader
             className={`border-b px-7 py-5 ${logoUrl ? "border-border bg-white text-foreground" : "border-sidebar-border"}`}
           >

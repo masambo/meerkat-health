@@ -147,6 +147,7 @@ export const TOOLS_BY_KIND: Record<string, RecordType[]> = {
   pathology: ["lab_results", "letter"],
   physio: ["physio_session", "soap", "sick_note", "letter"],
   specialist: ["soap", "vitals", "prescription", "sick_note", "letter"],
+  hospital: ["vitals", "soap", "prescription", "sick_note", "letter"],
   pharmacy: ["prescription"],
   other: ["soap", "vitals", "sick_note", "letter"],
 };

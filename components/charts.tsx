@@ -52,8 +52,8 @@ export function AreaChart({
       <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full overflow-visible" role="img" aria-label={label}>
         <defs>
           <linearGradient id={`fill-${id}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--highlight)" stopOpacity="0.75" />
+            <stop offset="100%" stopColor="var(--highlight)" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0, 0.5, 1].map((share) => (
@@ -63,7 +63,7 @@ export function AreaChart({
             x2={width}
             y1={top + (bottom - top) * share}
             y2={top + (bottom - top) * share}
-            stroke="#e7ebf0"
+            stroke="color-mix(in srgb, var(--foreground) 14%, transparent)"
             strokeDasharray="4 6"
           />
         ))}
@@ -72,7 +72,7 @@ export function AreaChart({
         <line x1={xy[shown][0]} x2={xy[shown][0]} y1={top} y2={bottom} stroke="var(--primary)" strokeOpacity="0.25" strokeDasharray="3 4" />
         {xy.map(([x, y], index) => (
           <g key={index}>
-            <circle cx={x} cy={y} r={index === shown ? 6 : 3.5} fill="#fff" stroke="var(--primary)" strokeWidth={index === shown ? 3 : 2} className="transition-all duration-200" />
+            <circle cx={x} cy={y} r={index === shown ? 6 : 3.5} fill={index === shown ? "var(--highlight)" : "#fff"} stroke="var(--primary)" strokeWidth={index === shown ? 3 : 2} className="transition-all duration-200" />
             <rect
               x={x - step / 2}
               y={0}
@@ -89,7 +89,7 @@ export function AreaChart({
         ))}
       </svg>
       <div
-        className="pointer-events-none absolute rounded-lg bg-[#0b172d] px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg transition-[left,top,transform] duration-200"
+        className="pointer-events-none absolute rounded-full bg-ink px-3 py-1.5 text-xs whitespace-nowrap text-ink-foreground shadow-lg transition-[left,top,transform] duration-200"
         style={{
           left: `${(xy[shown][0] / width) * 100}%`,
           top: `calc(${(xy[shown][1] / height) * 100}% - 12px)`,
@@ -127,7 +127,7 @@ export function Donut({
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90" role="img" aria-label={label}>
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#eef1f5" strokeWidth={thickness} />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="color-mix(in srgb, var(--foreground) 8%, transparent)" strokeWidth={thickness} />
         {total > 0
           ? visible.map((part, index) => {
               const length = (part.value / total) * circumference;

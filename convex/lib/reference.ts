@@ -131,6 +131,7 @@ export const QUALIFICATIONS_BY_KIND: Record<string, readonly string[]> = {
   pathology: ["Pathologist"],
   physio: ["Physiotherapist"],
   specialist: ["Specialist"],
+  hospital: ["General practitioner", "Specialist"],
   other: ["Other health professional"],
 };
 
@@ -143,10 +144,14 @@ export const WORKPLACE_OPTIONS = [
   ["pathology", "Pathology practice"],
   ["physio", "Physiotherapy practice"],
   ["specialist", "Specialist practice"],
+  ["hospital", "Hospital"],
   ["other", "Other discipline"],
 ] as const;
 
-const EXTRA_WORKPLACES = ["pharmacy", "dental", "optometry", "radiology", "pathology", "physio", "specialist", "other"] as const;
+const EXTRA_WORKPLACES = ["pharmacy", "dental", "optometry", "radiology", "pathology", "physio", "specialist", "hospital", "other"] as const;
+
+/** Who can be put on a hospital shift. */
+export const SHIFT_ROLES = ["Doctor", "Registered nurse", "Enrolled nurse", "Care worker", "Ward clerk", "Other"] as const;
 
 export function workplaceKind(value: string) {
   if ((EXTRA_WORKPLACES as readonly string[]).includes(value)) {

@@ -206,7 +206,7 @@ export default function PatientsPage() {
                             className="flex items-center gap-3"
                           >
                             <span
-                              className={`flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${index % 3 === 0 ? "bg-primary/8 text-primary" : index % 3 === 1 ? "bg-[#f1ecfa] text-[#7b60a9]" : "bg-[#e9f5ef] text-[#3c8265]"}`}
+                              className={`flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${index % 3 === 0 ? "bg-ink text-ink-foreground" : index % 3 === 1 ? "bg-highlight text-highlight-foreground" : "bg-[#ece8de] text-[#5d574a]"}`}
                             >
                               {patient.firstName[0]}
                               {patient.lastName[0]}

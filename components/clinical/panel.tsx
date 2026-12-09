@@ -52,6 +52,7 @@ export const KIND_TITLE: Record<string, string> = {
   pathology: "Laboratory",
   physio: "Physiotherapy",
   specialist: "Consultation",
+  hospital: "Consultation",
   pharmacy: "Dispensing",
   other: "Clinical",
 };
@@ -125,7 +126,7 @@ export function ClinicalPanel({
                 key={key}
                 type="button"
                 onClick={open}
-                className="group flex items-center gap-2.5 rounded-lg border border-border bg-white p-2.5 text-left text-[13px] font-medium transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_8px_20px_-12px_#0b172d40] active:scale-[0.98]"
+                className="group flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/75 p-3 text-left text-[13px] font-medium transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_8px_20px_-12px_rgb(40_36_20/0.35)] active:scale-[0.98]"
               >
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/8 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
                   <Icon className="size-4 transition-transform duration-300 group-hover:scale-110" />

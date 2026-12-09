@@ -7,7 +7,14 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-dejavu), "DejaVu Sans", sans-serif;
+  --font-sans: var(--font-outfit), var(--font-dejavu), "DejaVu Sans", sans-serif;
+  /* The design reads light: emphasis comes from size and colour, not heavy weights. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -52,42 +59,50 @@
 }
 
 :root {
-  --background: #f7f8fa;
-  --foreground: #0b172d;
-  --card: #ffffff;
-  --card-foreground: #0b172d;
-  --popover: #ffffff;
-  --popover-foreground: #0b172d;
-  --primary: #2866b5;
+  --background: #f2f1ed;
+  --foreground: #1d1d1b;
+  --card: #fffefb;
+  --card-foreground: #1d1d1b;
+  --popover: #fffefb;
+  --popover-foreground: #1d1d1b;
+  --primary: #262624;
   --primary-foreground: #ffffff;
-  --secondary: #edf2fc;
-  --secondary-foreground: #0b172d;
-  --muted: #f1f4f9;
-  --muted-foreground: #5b6779;
-  --accent: #edf2fc;
-  --accent-foreground: #0b172d;
+  --secondary: #f1efe7;
+  --secondary-foreground: #1d1d1b;
+  --muted: #f3f1ea;
+  --muted-foreground: #6f6b62;
+  --accent: #f1efe7;
+  --accent-foreground: #1d1d1b;
   --destructive: #b42318;
-  --border: #e3e7ee;
-  --input: #dce3ee;
-  --ring: #2866b5;
-  --chart-1: #2866b5;
-  --chart-2: #0b172d;
-  --chart-3: #3d6fe0;
-  --chart-4: #8aa6e8;
-  --chart-5: #067647;
-  --radius: 0.5rem;
-  --sidebar: #102d54;
-  --sidebar-foreground: #e7eef9;
-  --sidebar-primary: #f5ba55;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #16305c;
+  --border: #ebe7dc;
+  --input: #e3ded1;
+  --ring: #262624;
+  --chart-1: #262624;
+  --chart-2: #f5c945;
+  --chart-3: #8f8b82;
+  --chart-4: #d8d3c6;
+  --chart-5: #3f9b6a;
+  --radius: 0.875rem;
+  /* Dark surfaces: the active navigation pill and feature cards. */
+  --ink: #262624;
+  --ink-foreground: #ffffff;
+  /* The sunshine accent: highlights, progress and "today". */
+  --highlight: #fbd65a;
+  --highlight-foreground: #1d1d1b;
+  --sidebar: #262624;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #fbd65a;
+  --sidebar-primary-foreground: #1d1d1b;
+  --sidebar-accent: #3a3a37;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1c2c4a;
-  --sidebar-ring: #8eb0ff;
-  --sidebar-muted: #93a3bf;
-  --sidebar-chip: #2866b5;
-  --sidebar-chip-foreground: #dbe6ff;
+  --sidebar-border: #3a3a37;
+  --sidebar-ring: #fbd65a;
+  --sidebar-muted: #a9a69e;
+  --sidebar-chip: #fbd65a;
+  --sidebar-chip-foreground: #1d1d1b;
   --sidebar-logo-tile: #ffffff;
+  /* Frosted card surface over the warm backdrop. */
+  --glass: rgb(255 255 253 / 0.74);
 }
 
 .dark {
@@ -134,6 +149,11 @@
   html {
     @apply font-sans;
   }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
   button,
   [role="button"],
   select {
@@ -148,13 +168,33 @@
     accent-color: var(--primary);
   }
   ::selection {
-    background: color-mix(in srgb, var(--primary) 18%, white);
+    background: color-mix(in srgb, var(--highlight) 70%, white);
     color: var(--foreground);
   }
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 3px;
   }
+}
+
+/* Cards float on the warm backdrop as soft, frosted, very round panels.
+   Unlayered on purpose: it must outrank the plain bg-white / rounded-xl utilities it restyles. */
+.workspace-content .rounded-xl.border.bg-white,
+.workspace-content .rounded-2xl.border.bg-white,
+.workspace-content .rounded-lg.border.bg-white {
+  border-color: rgb(255 255 255 / 0.7);
+  background-color: var(--glass);
+  border-radius: calc(var(--radius) * 1.8);
+  box-shadow: 0 1px 2px rgb(40 36 20 / 0.03), 0 12px 32px -22px rgb(40 36 20 / 0.18);
+}
+.workspace-content .bg-white .rounded-lg.border.bg-white,
+.workspace-content .bg-white .rounded-xl.border.bg-white,
+.workspace-content [data-slot="card"] .rounded-lg.border.bg-white,
+.workspace-content [data-slot="card"] .rounded-xl.border.bg-white {
+  background-color: #fff;
+  border-color: var(--border);
+  border-radius: calc(var(--radius) * 1.2);
+  box-shadow: none;
 }
 
 /* Shared surfaces keep every specialty workspace visually consistent. */
@@ -169,41 +209,91 @@
   }
   .workspace-content thead,
   .workspace-content thead tr {
-    background: #f9fafb;
+    background: transparent;
   }
-  /* Brand guide: sentence case, hierarchy through colour and weight. */
+  /* Sentence case column titles over a dotted rule, as in the reference design. */
   .workspace-content th {
     position: relative;
-    font-size: 12px !important;
+    font-size: 12.5px !important;
     font-weight: 400;
     letter-spacing: 0 !important;
     text-transform: none !important;
     color: var(--muted-foreground);
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 14px;
+    padding-bottom: 14px;
     white-space: nowrap;
   }
+  .workspace-content thead tr {
+    border-bottom: 1px dashed color-mix(in srgb, var(--foreground) 16%, transparent) !important;
+  }
   .workspace-content td {
-    padding-top: 11px;
-    padding-bottom: 11px;
+    padding-top: 13px;
+    padding-bottom: 13px;
   }
   .workspace-content tbody tr {
-    transition: background 120ms ease;
+    transition: background 140ms ease;
   }
   .workspace-content tbody tr:hover {
-    background: color-mix(in srgb, var(--primary) 4%, white);
-  }
-  .workspace-content [data-slot="card"] {
-    box-shadow: 0 1px 2px #0b172d0a;
+    background: color-mix(in srgb, var(--highlight) 16%, transparent);
   }
   .workspace-content a [data-slot="card"] {
     transition:
-      border-color 140ms,
-      box-shadow 140ms;
+      transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 220ms;
   }
   .workspace-content a:hover [data-slot="card"] {
-    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
-    box-shadow: 0 2px 8px #0b172d0d;
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px -22px rgb(40 36 20 / 0.32);
+  }
+  /* Desktop navigation: text pills in a frosted capsule; the open page is a dark pill. */
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    padding: 0 16px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    color: var(--foreground);
+    transition:
+      background 160ms,
+      color 160ms;
+  }
+  .nav-pill:hover {
+    background: rgb(255 255 255 / 0.9);
+  }
+  .nav-pill[aria-current="page"] {
+    background: var(--ink);
+    color: var(--ink-foreground);
+    box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.5);
+  }
+  .glass-pill {
+    border: 1px solid rgb(255 255 255 / 0.75);
+    background: rgb(255 255 255 / 0.6);
+    backdrop-filter: blur(14px);
+  }
+  .nav-scroll {
+    scrollbar-width: none;
+  }
+  .nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  /* Diagonal hatching, the design's "remaining" texture for meters and empty slots. */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--foreground) 14%, transparent) 0 1.5px,
+      transparent 1.5px 7px
+    );
+  }
+  /* The warm backdrop: soft grey at the top left melting into sunshine at the bottom right. */
+  .app-backdrop {
+    background:
+      radial-gradient(65% 55% at 100% 100%, color-mix(in srgb, var(--highlight) 60%, transparent) 0%, transparent 72%),
+      radial-gradient(50% 45% at 90% 0%, color-mix(in srgb, var(--highlight) 26%, transparent) 0%, transparent 70%),
+      linear-gradient(135deg, #e7e8ea 0%, #f0efeb 42%, #f6efd9 100%);
+    background-attachment: fixed;
   }
   .sidebar-scroll {
     scrollbar-width: thin;
@@ -214,8 +304,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    border-radius: 8px;
-    padding: 9px 12px;
+    border-radius: 999px;
+    padding: 10px 14px;
     font-size: 14px;
     color: color-mix(in srgb, var(--sidebar-foreground) 72%, var(--sidebar));
     transition:
@@ -236,20 +326,8 @@
     transform: scale(0.98);
   }
   .nav-item[aria-current="page"] {
-    background: color-mix(in srgb, var(--sidebar-foreground) 9%, transparent);
-    color: var(--sidebar-foreground);
-    font-weight: 700;
-  }
-  .nav-item[aria-current="page"]::before {
-    content: "";
-    position: absolute;
-    left: -12px;
-    top: 9px;
-    bottom: 9px;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
     background: var(--sidebar-primary);
-    animation: nav-mark 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    color: var(--sidebar-primary-foreground);
   }
   .auth-art {
     background:
@@ -269,9 +347,9 @@
   .metric-card {
     position: relative;
     overflow: hidden;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: white;
+    border-radius: calc(var(--radius) * 1.8);
+    border: 1px solid rgb(255 255 255 / 0.7);
+    background: var(--glass);
     padding: 18px;
     box-shadow: 0 1px 2px #0b172d0a;
   }
@@ -332,11 +410,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: 999px;
   background:
     radial-gradient(120% 120% at 20% 10%, #fff 0%, transparent 55%),
-    linear-gradient(145deg, color-mix(in srgb, var(--primary) 10%, #fff), color-mix(in srgb, var(--primary) 4%, #fff));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent);
+    linear-gradient(145deg, color-mix(in srgb, var(--highlight) 30%, #fff), color-mix(in srgb, var(--highlight) 10%, #fff));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9);
   transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1.2), box-shadow 300ms;
 }
 .group:hover .art-tile,
@@ -430,12 +508,12 @@
   from { opacity: 0; transform: rotate(-30deg) scale(0.92); }
 }
 
-/* The welcome banner: brand colour with a quiet pattern. */
-.hero-banner {
+/* Dark feature panels (the design's "Attendance report" card). */
+.ink-panel {
   background:
-    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.11) 1px, transparent 0) 0 0 / 18px 18px,
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 55%, #fff 0%) 0%, transparent 55%),
-    linear-gradient(120deg, color-mix(in srgb, var(--primary) 88%, #000), var(--primary));
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--highlight) 12%, transparent) 0%, transparent 60%),
+    var(--ink);
+  color: var(--ink-foreground);
 }
 .float-slow {
   animation: float-slow 6s ease-in-out infinite;
@@ -447,7 +525,7 @@
 
 /* Loading placeholders shimmer instead of sitting still. */
 .shimmer {
-  background: linear-gradient(90deg, #eef1f5 0%, #f8fafc 50%, #eef1f5 100%);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.45) 0%, rgb(255 255 255 / 0.85) 50%, rgb(255 255 255 / 0.45) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.3s linear infinite;
 }
@@ -470,7 +548,8 @@
   .no-print {
     display: none !important;
   }
-  body {
+  body,
+  .app-backdrop {
     background: white !important;
   }
   .workspace-content {
@@ -488,22 +567,17 @@
 /* Stacked list rows: one bordered list instead of floating cards. */
 @layer components {
   .row-item {
-    margin-top: -1px;
-    border: 1px solid var(--border);
-    border-radius: 0;
-    transition: background 120ms;
+    margin-top: 6px;
+    border: 1px solid rgb(255 255 255 / 0.8);
+    border-radius: calc(var(--radius) * 1.4);
+    background-color: var(--glass) !important;
+    transition: background 140ms, transform 140ms;
   }
   .row-item:first-of-type {
     margin-top: 0;
-    border-top-left-radius: var(--radius);
-    border-top-right-radius: var(--radius);
-  }
-  .row-item:last-of-type {
-    border-bottom-left-radius: var(--radius);
-    border-bottom-right-radius: var(--radius);
   }
   a.row-item:hover {
-    background: #f6f8fc;
+    background-color: color-mix(in srgb, var(--highlight) 28%, white) !important;
   }
 }
 

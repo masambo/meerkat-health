@@ -9,6 +9,7 @@ export const practiceKind = v.union(
   v.literal("pathology"),
   v.literal("physio"),
   v.literal("specialist"),
+  v.literal("hospital"),
   v.literal("other"),
 );
 

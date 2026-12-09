@@ -14,6 +14,7 @@ import { Upcoming } from "@/components/home/upcoming";
 import { useMe } from "@/lib/session";
 import {
   ArrowRight,
+  BedDouble,
   CalendarDays,
   Check,
   CircleCheck,
@@ -45,6 +46,7 @@ export default function HomePage() {
   const pathology = kind === "pathology";
   const physio = kind === "physio";
   const specialist = kind === "specialist";
+  const hospital = kind === "hospital";
   const canBill =
     me?.user.role === "practice_admin" || me?.user.role === "secretary";
   const shelf = useQuery(
@@ -75,6 +77,10 @@ export default function HomePage() {
     api.referrals.summary,
     token && specialist ? { token } : "skip",
   );
+  const ward = useQuery(
+    api.hospital.summary,
+    token && hospital ? { token } : "skip",
+  );
   const authMode = useQuery(api.auth.mode, {});
   const demoOn = authMode?.demo === true;
   const loadShelf = useMutation(api.stock.ensureSamples);
@@ -84,6 +90,7 @@ export default function HomePage() {
   const loadSpecimens = useMutation(api.specimens.ensureSamples);
   const loadCourses = useMutation(api.courses.ensureSamples);
   const loadReferrals = useMutation(api.referrals.ensureSamples);
+  const loadWards = useMutation(api.hospital.ensureSamples);
   const practices = useQuery(
     api.practice.listAll,
     token && me?.user.role === "platform_admin" ? { token } : "skip",
@@ -138,8 +145,17 @@ export default function HomePage() {
   return (
     <div>
       <HomeHero
-        eyebrow={`${formatDay(today, "full")} · ${me.practice?.name ?? ""}`}
+        eyebrow={formatDay(today, "full")}
         title={`${greeting()}, ${callName(me.user.name)}`}
+        meter={
+          pharmacy
+            ? undefined
+            : [
+                { label: "Completed", value: home.done },
+                { label: kind === "dental" ? "In the chair" : "In the practice", value: home.arrivals },
+                { label: "Still expected", value: home.expected },
+              ]
+        }
         summary={
           <>
             {(
@@ -158,14 +174,16 @@ export default function HomePage() {
                 "Your sessions, treatment courses, and practice at a glance.",
               specialist:
                 "Your consultations, referrals, and practice at a glance.",
+              hospital:
+                "Your wards, admissions, and outpatients at a glance.",
             } as Record<string, string>
           )[kind] ?? "Here’s what’s happening at your practice today."}{" "}
             {pharmacy ? null : (
               <>
-                <b className="text-primary-foreground">{home.expected}</b> still expected today
+                <b className="font-medium text-foreground">{home.expected}</b> still expected today
                 {canBill ? (
                   <>
-                    , <b className="text-primary-foreground">{home.claimsWaiting}</b> {home.claimsWaiting === 1 ? "claim needs" : "claims need"} you
+                    , <b className="font-medium text-foreground">{home.claimsWaiting}</b> {home.claimsWaiting === 1 ? "claim needs" : "claims need"} you
                   </>
                 ) : null}
                 .
@@ -176,7 +194,7 @@ export default function HomePage() {
         actions={
           <>
             {canBill ? (
-              <Button asChild className="bg-white text-primary shadow-sm hover:bg-white/90">
+              <Button asChild>
                 <Link href={pharmacy ? "/dispense" : "/patients/new"}>
                   <Plus />
                   {pharmacy ? "Dispense" : "Add patient"}
@@ -184,7 +202,7 @@ export default function HomePage() {
               </Button>
             ) : null}
             {kind !== "pharmacy" ? (
-              <Button asChild variant="outline" className="border-white/30 bg-white/10 text-primary-foreground hover:bg-white/20 hover:text-primary-foreground">
+              <Button asChild variant="outline">
                 <Link href="/today">
                   <CalendarDays />
                   Today’s list
@@ -192,7 +210,7 @@ export default function HomePage() {
               </Button>
             ) : null}
             {canBill ? (
-              <Button asChild variant="outline" className="border-white/30 bg-white/10 text-primary-foreground hover:bg-white/20 hover:text-primary-foreground">
+              <Button asChild variant="outline">
                 <Link href={pharmacy ? "/invoices" : "/quotes/new"}>
                   <FileText />
                   {pharmacy ? "Invoices" : "New quote"}
@@ -317,6 +335,13 @@ export default function HomePage() {
                               "/courses",
                             ],
                           ]
+                        : kind === "hospital"
+                          ? [
+                              ["Admitted", String(ward?.occupied ?? 0), "/beds"],
+                              ["Free beds", String(ward?.free ?? 0), "/beds"],
+                              ["Beds to clean", String(ward?.cleaning ?? 0), "/beds"],
+                              ...here("Outpatients in"),
+                            ].slice(0, 4)
                         : kind === "specialist"
                           ? [
                               ...here("In the room"),
@@ -375,10 +400,13 @@ export default function HomePage() {
             "/bench",
             "/courses",
             "/referrals",
+            "/beds",
           ]);
           // Each figure gets the icon that means it, not one picked by position.
           const iconFor = (title: string) =>
-            /claim/i.test(title)
+            /bed|admitted/i.test(title)
+              ? BedDouble
+              : /claim/i.test(title)
               ? FileText
               : /collected|owe|overdue|invoice/i.test(title)
                 ? Wallet
@@ -411,6 +439,10 @@ export default function HomePage() {
             "On a course": "Active treatment courses",
             "Sessions left": "Across active courses",
             Waiting: "Referrals waiting to be seen",
+            Admitted: "Patients in a bed now",
+            "Free beds": "Ready for an admission",
+            "Beds to clean": "After a discharge or a move",
+            "Outpatients in": "Arrived or in consultation",
             "Letter to send": "Follow up after consultation",
           };
           return cards.map(([title, value, href]) => {
@@ -446,7 +478,28 @@ export default function HomePage() {
             .then(() => toast.success(success))
             .catch((error) => toast.error(errorText(error)));
         };
-        const board = dental
+        const board = hospital
+          ? {
+              title: "Admissions",
+              href: "/beds",
+              open: "Open the wards",
+              loading: ward === undefined,
+              empty: Boolean(ward?.empty),
+              quiet: "No patients are admitted.",
+              emptyTitle: "No wards are set up",
+              emptyDetail:
+                "Add your wards and beds on the Beds page, or load the sample hospital: three wards with a patient admitted and a week of shifts.",
+              loadLabel: "Load the sample hospital",
+              onLoad: () => run(loadWards, "Sample hospital loaded"),
+              rows: (ward?.admissions ?? []).map((row) => ({
+                id: row.id,
+                title: row.patientName,
+                meta: `${row.wardName} · ${row.bedLabel} · ${row.reason}`,
+                badge: `Since ${formatDay(row.admittedDate, "short")}`,
+                className: cobalt,
+              })),
+            }
+          : dental
           ? {
               title: "Laboratory",
               href: "/lab",
@@ -719,7 +772,7 @@ export default function HomePage() {
           <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-white">
             <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-5">
               <div>
-                <h2 className="text-sm font-bold">Today at the practice</h2>
+                <h2 className="text-xl font-light">Today at the practice</h2>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Your next patients, all in view.
                 </p>
@@ -764,7 +817,7 @@ export default function HomePage() {
                             className="flex items-center gap-3 font-medium"
                           >
                             <span
-                              className={`flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${index % 2 === 0 ? "bg-secondary text-primary" : "bg-[#f0edf8] text-[#7b60a9]"}`}
+                              className={`flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${index % 2 === 0 ? "bg-ink text-ink-foreground" : "bg-highlight text-highlight-foreground"}`}
                             >
                               {person.patientName
                                 .split(" ")

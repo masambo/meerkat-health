@@ -20,6 +20,7 @@ import type * as custom from "../custom.js";
 import type * as daily from "../daily.js";
 import type * as diary from "../diary.js";
 import type * as finance from "../finance.js";
+import type * as hospital from "../hospital.js";
 import type * as hub from "../hub.js";
 import type * as imaging from "../imaging.js";
 import type * as inventory from "../inventory.js";
@@ -73,6 +74,7 @@ declare const fullApi: ApiFromModules<{
   daily: typeof daily;
   diary: typeof diary;
   finance: typeof finance;
+  hospital: typeof hospital;
   hub: typeof hub;
   imaging: typeof imaging;
   inventory: typeof inventory;

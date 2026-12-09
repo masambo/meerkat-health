@@ -1,44 +1,62 @@
 import { ReactNode } from "react";
-import { ArtIcon, ArtName } from "@/components/art-icons";
 
-const FLOATING: { name: ArtName; className: string; tilt: string; delay: string }[] = [
-  { name: "hours", className: "right-[13.5rem] top-5 size-[4.5rem]", tilt: "-8deg", delay: "0s" },
-  { name: "claim", className: "right-24 top-14 size-24", tilt: "6deg", delay: "1.2s" },
-  { name: "payment", className: "right-6 top-4 size-[4.5rem]", tilt: "-4deg", delay: "2.1s" },
+export type MeterPart = { label: string; value: number };
+
+const PART_STYLES = [
+  "bg-ink text-ink-foreground",
+  "bg-highlight text-highlight-foreground",
+  "hatch bg-white/40 text-foreground",
+  "border border-foreground/40 text-foreground",
 ];
 
-/** The welcome banner at the top of the overview, in the practice's colour. */
+/** Today's split as one labelled bar: dark, sunshine, hatched, then outlined. */
+function Meter({ parts }: { parts: MeterPart[] }) {
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  if (!total) return null;
+  const shown = parts.filter((part) => part.value > 0);
+  return (
+    <div className="mt-7 flex w-full max-w-3xl gap-1.5" role="img" aria-label={shown.map((part) => `${part.label}: ${part.value}`).join(", ")}>
+      {shown.map((part) => {
+        const index = parts.indexOf(part);
+        const share = Math.round((part.value / total) * 100);
+        return (
+          <div key={part.label} className="min-w-[5.5rem]" style={{ flexGrow: part.value, flexBasis: 0 }}>
+            <p className="mb-2 truncate pl-1 text-[13px] text-foreground/80">{part.label}</p>
+            <div className={`flex h-11 items-center rounded-full px-4 text-xs tabular-nums ${PART_STYLES[index % PART_STYLES.length]}`}>
+              {part.value} · {share}%
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The greeting at the top of the overview: a large, light headline on the warm backdrop. */
 export function HomeHero({
   eyebrow,
   title,
   summary,
   actions,
+  meter,
 }: {
   eyebrow: string;
   title: string;
   summary: ReactNode;
   actions?: ReactNode;
+  meter?: MeterPart[];
 }) {
   return (
-    <section className="hero-banner relative mb-6 overflow-hidden rounded-2xl px-6 py-7 text-primary-foreground shadow-[0_18px_40px_-24px_color-mix(in_srgb,var(--primary)_80%,transparent)] sm:px-8">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -bottom-24 size-72 rounded-full border-[36px] border-white/6" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-[22rem] lg:block">
-        {FLOATING.map((item) => (
-          <span
-            key={item.name}
-            className={`float-slow absolute flex items-center justify-center rounded-2xl bg-white shadow-[0_16px_30px_-14px_rgb(0_0_0/0.45)] ${item.className}`}
-            style={{ ["--tilt" as string]: item.tilt, animationDelay: item.delay }}
-          >
-            <ArtIcon name={item.name} className="size-[70%]" />
-          </span>
-        ))}
+    <section className="relative mb-8">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div className="min-w-0 max-w-3xl">
+          <p className="text-[13px] text-muted-foreground">{eyebrow}</p>
+          <h1 className="mt-2 text-[2.5rem] leading-[1.05] font-light tracking-[-0.025em] sm:text-[3.25rem]">{title}</h1>
+          <div className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{summary}</div>
+        </div>
+        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </div>
-      <div className="relative max-w-2xl lg:pr-[20rem] xl:max-w-none xl:pr-[24rem]">
-        <p className="text-[13px] text-primary-foreground/75">{eyebrow}</p>
-        <h1 className="mt-1 text-[1.75rem] leading-tight font-bold tracking-[-0.02em] sm:text-[2rem]">{title}</h1>
-        <div className="mt-2 max-w-xl text-sm leading-6 text-primary-foreground/85">{summary}</div>
-        {actions ? <div className="mt-5 flex flex-wrap gap-2">{actions}</div> : null}
-      </div>
+      {meter ? <Meter parts={meter} /> : null}
     </section>
   );
 }

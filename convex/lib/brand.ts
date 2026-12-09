@@ -5,6 +5,7 @@ export type Corners = "soft" | "round" | "square";
 export type Brand = { palette: string; primary: string; sidebar: string; sidebarStyle: SidebarStyle; corners: Corners };
 
 export const PALETTES: { id: string; name: string; primary: string; sidebar: string }[] = [
+  { id: "sunshine", name: "Charcoal and sunshine", primary: "#262624", sidebar: "#262624" },
   { id: "meerkat", name: "Meerkat blue", primary: "#2866b5", sidebar: "#102d54" },
   { id: "ocean", name: "Ocean", primary: "#0369a1", sidebar: "#0c2536" },
   { id: "teal", name: "Teal", primary: "#0f766e", sidebar: "#0b2724" },
@@ -17,9 +18,12 @@ export const PALETTES: { id: string; name: string; primary: string; sidebar: str
   { id: "slate", name: "Slate", primary: "#334155", sidebar: "#0f172a" },
 ];
 
-export const DEFAULT_BRAND: Brand = { palette: "meerkat", primary: "#2866b5", sidebar: "#102d54", sidebarStyle: "dark", corners: "soft" };
+export const DEFAULT_BRAND: Brand = { palette: "sunshine", primary: "#262624", sidebar: "#262624", sidebarStyle: "dark", corners: "soft" };
 
-export const RADIUS: Record<Corners, string> = { square: "0.25rem", soft: "0.5rem", round: "0.85rem" };
+/** The warm accent of the default palette; other palettes take a light tint of their main colour. */
+const SUNSHINE = "#fbd65a";
+
+export const RADIUS: Record<Corners, string> = { square: "0.375rem", soft: "0.875rem", round: "1.25rem" };
 
 /* ---------------- Colour maths ---------------- */
 
@@ -65,13 +69,22 @@ export function themeVars(brand: Brand): Record<string, string> {
   const primary = brand.primary;
   const background = brand.sidebarStyle === "light" ? "#ffffff" : brand.sidebarStyle === "brand" ? primary : brand.sidebar;
   const ink = readableOn(background);
+  const sunshine = brand.palette === "sunshine";
+  const highlight = sunshine ? SUNSHINE : mix(primary, "#ffffff", 0.62);
+  // Dark surfaces (the open page in the navigation, feature panels) use the navigation colour when it is dark.
+  const surface = brand.sidebarStyle === "dark" ? brand.sidebar : primary;
   return {
     "--primary": primary,
     "--primary-foreground": readableOn(primary),
     "--ring": primary,
-    "--secondary": mix(primary, "#ffffff", 0.93),
-    "--accent": mix(primary, "#ffffff", 0.93),
+    "--secondary": sunshine ? "#f1efe7" : mix(primary, "#ffffff", 0.93),
+    "--accent": sunshine ? "#f1efe7" : mix(primary, "#ffffff", 0.93),
+    "--highlight": highlight,
+    "--highlight-foreground": readableOn(highlight),
+    "--ink": surface,
+    "--ink-foreground": readableOn(surface),
     "--chart-1": primary,
+    "--chart-2": highlight,
     "--chart-3": mix(primary, "#ffffff", 0.35),
     "--chart-4": mix(primary, "#ffffff", 0.6),
     "--radius": RADIUS[brand.corners],
@@ -81,7 +94,8 @@ export function themeVars(brand: Brand): Record<string, string> {
     "--sidebar-accent": mix(ink, background, 0.9),
     "--sidebar-accent-foreground": ink,
     "--sidebar-border": mix(ink, background, 0.88),
-    "--sidebar-primary": brand.sidebarStyle === "light" ? primary : brand.sidebarStyle === "brand" ? ink : mix(primary, "#ffffff", 0.4),
+    "--sidebar-primary": brand.sidebarStyle === "light" ? primary : highlight,
+    "--sidebar-primary-foreground": readableOn(brand.sidebarStyle === "light" ? primary : highlight),
     "--sidebar-chip": brand.sidebarStyle === "brand" ? mix(ink, background, 0.8) : primary,
     "--sidebar-chip-foreground": brand.sidebarStyle === "brand" ? ink : readableOn(primary),
     "--sidebar-logo-tile": brand.sidebarStyle === "light" ? "transparent" : "#ffffff",

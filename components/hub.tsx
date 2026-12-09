@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { ArtIcon, ArtName } from "@/components/art-icons";
 import { CountUp } from "@/components/count-up";
 
@@ -28,39 +28,39 @@ export function HubCard({
   return (
     <Link
       href={href}
-      className="group relative flex min-h-[176px] flex-col overflow-hidden rounded-xl border border-border bg-white p-5 shadow-[0_1px_2px_#0b172d0a] transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_14px_32px_-12px_#0b172d2e] focus-visible:border-primary active:translate-y-0 active:scale-[0.99]"
+      className="group relative flex min-h-[188px] flex-col overflow-hidden rounded-[calc(var(--radius)*1.8)] border border-white/70 bg-(--glass) p-6 shadow-[0_12px_32px_-22px_rgb(40_36_20/0.18)] transition-[transform,box-shadow,background-color] duration-300 ease-out hover:-translate-y-1 hover:bg-white hover:shadow-[0_20px_40px_-22px_rgb(40_36_20/0.32)] active:translate-y-0 active:scale-[0.99]"
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-primary/6 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-highlight/40 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
       />
       <div className="relative flex items-start justify-between gap-3">
         <span className="art-tile size-14">
           <ArtIcon name={icon} className="size-12" />
         </span>
-        <span className="flex size-7 items-center justify-center rounded-full text-muted-foreground/50 transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
-          <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-px" />
+        <span className="flex size-10 items-center justify-center rounded-full bg-white text-foreground shadow-[0_4px_12px_-8px_rgb(0_0_0/0.4)] transition-all duration-300 group-hover:bg-ink group-hover:text-ink-foreground">
+          <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-px group-hover:-translate-y-px" strokeWidth={1.7} />
         </span>
       </div>
-      <h3 className="relative mt-4 text-[15px] font-bold">{title}</h3>
+      <h3 className="relative mt-4 text-xl font-light">{title}</h3>
       <p className="relative mt-1 text-[13px] leading-5 text-muted-foreground">{description}</p>
       {loading || stat !== undefined || note ? (
         <div className="relative mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-4">
           {stat !== undefined ? (
-            <span className="text-lg font-bold tabular-nums">
+            <span className="text-[1.75rem] leading-none font-light tracking-[-0.02em] tabular-nums">
               <CountUp text={stat} />
             </span>
           ) : loading ? (
-            <span className="shimmer h-6 w-28 rounded-md" aria-hidden="true" />
+            <span className="shimmer h-7 w-28 rounded-full" aria-hidden="true" />
           ) : null}
           {note ? (
             <span
               className={`rounded-full px-2 py-0.5 text-xs ${
                 tone === "warn"
-                  ? "bg-amber-50 text-amber-800"
+                  ? "bg-highlight text-highlight-foreground"
                   : tone === "good"
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-muted text-muted-foreground"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-white text-muted-foreground"
               }`}
             >
               {note}
@@ -85,8 +85,8 @@ export function HubSection({
 }) {
   return (
     <section className="mt-9 first:mt-0">
-      <div className="mb-3.5">
-        <h2 className="text-[15px] font-bold">{title}</h2>
+      <div className="mb-4">
+        <h2 className="text-2xl font-light">{title}</h2>
         {description ? <p className="text-[13px] text-muted-foreground">{description}</p> : null}
       </div>
       <div className={`stagger grid gap-4 sm:grid-cols-2 ${columns === 3 ? "lg:grid-cols-3" : "xl:grid-cols-4"}`}>
@@ -123,16 +123,16 @@ export function TileTabs({
                   aria-pressed={active}
                   onClick={() => onChange(tile.value)}
                   title={tile.hint}
-                  className={`group flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition-[transform,box-shadow,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-14px_#0b172d40] active:scale-[0.98] ${
+                  className={`group flex flex-col items-start gap-2 rounded-[1.25rem] border p-3.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-14px_rgb(40_36_20/0.35)] active:scale-[0.98] ${
                     active
-                      ? "border-primary bg-primary/[0.06] shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_14%,transparent)]"
-                      : "border-border bg-white hover:border-primary/30"
+                      ? "border-ink bg-ink text-ink-foreground shadow-[0_12px_24px_-14px_rgb(0_0_0/0.55)]"
+                      : "border-white/80 bg-white/70 hover:bg-white"
                   }`}
                 >
                   <span className="art-tile size-10 rounded-xl">
                     <ArtIcon name={tile.icon} className="size-8" />
                   </span>
-                  <span className={`text-[13px] leading-4 font-bold ${active ? "text-primary" : ""}`}>{tile.label}</span>
+                  <span className="text-[13px] leading-4">{tile.label}</span>
                 </button>
               );
             })}

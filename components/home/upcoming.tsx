@@ -35,7 +35,7 @@ export function Upcoming({ today, bookedDays, appointments }: { today: string; b
     <section className="flex min-w-0 flex-col rounded-xl border border-border bg-white">
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <div>
-          <h2 className="text-sm font-bold">Upcoming appointments</h2>
+          <h2 className="text-xl font-light">Upcoming appointments</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{title}</p>
         </div>
         <Link href="/diary" className="flex items-center gap-1 text-xs font-medium text-primary">
@@ -61,7 +61,7 @@ export function Upcoming({ today, bookedDays, appointments }: { today: string; b
                 <span
                   className={`flex size-7 items-center justify-center rounded-full tabular-nums ${
                     isToday
-                      ? "bg-primary font-bold text-primary-foreground shadow-[0_6px_14px_-6px_var(--primary)]"
+                      ? "bg-ink text-ink-foreground shadow-[0_6px_14px_-6px_rgb(0_0_0/0.5)]"
                       : iso < today
                         ? "text-muted-foreground/50"
                         : weekend
@@ -71,7 +71,7 @@ export function Upcoming({ today, bookedDays, appointments }: { today: string; b
                 >
                   {day}
                 </span>
-                <span className={`mt-px size-1 rounded-full ${booked.has(iso) && !isToday ? "bg-primary" : "bg-transparent"}`} />
+                <span className={`mt-px size-1 rounded-full ${booked.has(iso) && !isToday ? "bg-highlight ring-1 ring-foreground/20" : "bg-transparent"}`} />
               </span>
             );
           })}
@@ -87,21 +87,21 @@ export function Upcoming({ today, bookedDays, appointments }: { today: string; b
               <Link
                 key={item.id}
                 href="/diary"
-                className={`flex items-center gap-3 rounded-lg p-2.5 transition-[transform,box-shadow] duration-200 hover:-translate-y-px ${
+                className={`flex items-center gap-3 rounded-2xl p-3 transition-[transform,box-shadow] duration-200 hover:-translate-y-px ${
                   next
-                    ? "bg-primary text-primary-foreground shadow-[0_10px_22px_-12px_var(--primary)]"
-                    : "border border-border hover:border-primary/30"
+                    ? "bg-ink text-ink-foreground shadow-[0_10px_22px_-12px_rgb(0_0_0/0.55)]"
+                    : "border border-white/80 bg-white/70 hover:bg-white"
                 }`}
               >
-                <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${next ? "bg-white text-primary" : "bg-primary/8 text-primary"}`}>
+                <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${next ? "bg-highlight text-highlight-foreground" : "bg-secondary text-foreground"}`}>
                   <CalendarClock className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
-                    <span className="truncate text-[13px] font-bold">{item.patientName}</span>
-                    {next ? <span className="rounded-full bg-white/20 px-1.5 text-[10px] font-bold tracking-wide">NEXT</span> : null}
+                    <span className="truncate text-[13px] font-medium">{item.patientName}</span>
+                    {next ? <span className="rounded-full bg-highlight px-2 text-[10px] tracking-wide text-highlight-foreground">Next</span> : null}
                   </span>
-                  <span className={`block truncate text-[11px] ${next ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                  <span className={`block truncate text-[11px] ${next ? "text-ink-foreground/70" : "text-muted-foreground"}`}>
                     {item.date === today ? "Today" : formatDay(item.date, "short")} · {item.start}–{end(item.start, item.minutes)}
                     {item.reason ? ` · ${item.reason}` : item.doctorName ? ` · ${item.doctorName}` : ""}
                   </span>

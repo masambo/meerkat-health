@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { Outfit } from "next/font/google";
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
@@ -18,6 +19,13 @@ const dejaVu = localFont({
   display: "swap",
 });
 
+/** The interface face: a light, geometric sans. DejaVu stays as the fallback. */
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: { default: "Meerkat Health", template: "%s · Meerkat Health" },
   description:
@@ -31,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${dejaVu.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${outfit.variable} ${dejaVu.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>

@@ -53,7 +53,7 @@ export function DashboardInsights({
   const total = claims?.length ?? 0;
   const rejected =
     claims?.filter((claim) => claim.status === "rejected").slice(0, 2) ?? [];
-  const incomeColors = ["var(--primary)", "var(--chart-3)", "#2a9e7e"];
+  const incomeColors = ["var(--primary)", "var(--highlight)", "#2a9e7e"];
 
   const thisMonth = incomeByMonth[incomeByMonth.length - 1]?.amount ?? 0;
   const change = lastMonthToDate > 0 ? Math.round(((thisMonth - lastMonthToDate) / lastMonthToDate) * 100) : null;

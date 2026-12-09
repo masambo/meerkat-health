@@ -520,6 +520,45 @@ export default defineSchema({
     status: v.union(v.literal("received"), v.literal("in_process"), v.literal("result_ready")),
   }).index("by_practice", ["practiceId"]),
 
+  // Hospital: wards hold beds; an admission puts a patient in a bed until discharge.
+  wards: defineTable({
+    practiceId: v.id("practices"),
+    name: v.string(),
+  }).index("by_practice", ["practiceId"]),
+
+  beds: defineTable({
+    practiceId: v.id("practices"),
+    wardId: v.id("wards"),
+    label: v.string(),
+    status: v.union(v.literal("free"), v.literal("occupied"), v.literal("cleaning"), v.literal("closed")),
+  })
+    .index("by_practice", ["practiceId"])
+    .index("by_ward", ["wardId"]),
+
+  admissions: defineTable({
+    practiceId: v.id("practices"),
+    patientId: v.id("patients"),
+    bedId: v.id("beds"),
+    reason: v.string(),
+    doctorName: v.optional(v.string()),
+    admittedDate: v.string(),
+    status: v.union(v.literal("admitted"), v.literal("discharged")),
+    dischargedDate: v.optional(v.string()),
+    dischargeNote: v.optional(v.string()),
+  })
+    .index("by_practice_status", ["practiceId", "status"])
+    .index("by_bed_status", ["bedId", "status"]),
+
+  // Hospital staff roster: a day shift runs 07:00–19:00, a night shift 19:00–07:00 the next morning.
+  shifts: defineTable({
+    practiceId: v.id("practices"),
+    date: v.string(),
+    period: v.union(v.literal("day"), v.literal("night")),
+    wardId: v.optional(v.id("wards")),
+    staffName: v.string(),
+    staffRole: v.string(),
+  }).index("by_practice_date", ["practiceId", "date"]),
+
   courses: defineTable({
     practiceId: v.id("practices"),
     patientId: v.id("patients"),

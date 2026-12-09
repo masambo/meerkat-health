@@ -83,15 +83,15 @@ function ColourField({ label, value, onChange }: { label: string; value: string;
 }
 
 const SIDEBARS: { id: SidebarStyle; name: string; hint: string }[] = [
-  { id: "dark", name: "Dark", hint: "Your sidebar colour with light text" },
-  { id: "light", name: "Light", hint: "White, with your main colour for highlights" },
-  { id: "brand", name: "Main colour", hint: "The sidebar in your main colour" },
+  { id: "dark", name: "Dark", hint: "The open page and dark panels in your navigation colour" },
+  { id: "light", name: "Light", hint: "A white menu, with your main colour for highlights" },
+  { id: "brand", name: "Main colour", hint: "The open page and dark panels in your main colour" },
 ];
 
 const CORNERS: { id: Corners; name: string; radius: string }[] = [
-  { id: "square", name: "Sharp", radius: "3px" },
-  { id: "soft", name: "Soft", radius: "8px" },
-  { id: "round", name: "Rounded", radius: "14px" },
+  { id: "square", name: "Sharp", radius: "6px" },
+  { id: "soft", name: "Soft", radius: "14px" },
+  { id: "round", name: "Rounded", radius: "20px" },
 ];
 
 export function LookAndFeel({ token, brand, logoUrl }: { token: string; brand: Brand; logoUrl: string | null }) {
@@ -122,7 +122,7 @@ export function LookAndFeel({ token, brand, logoUrl }: { token: string; brand: B
     try {
       const storageId = await uploadLogo(() => getUrl({ token }), file);
       await saveLogo({ token, storageId });
-      toast.success("Logo saved. It now appears in the sidebar and on documents.");
+      toast.success("Logo saved. It now appears in the top bar and on documents.");
     } catch (error) {
       toast.error(errorText(error));
     } finally {
@@ -136,7 +136,7 @@ export function LookAndFeel({ token, brand, logoUrl }: { token: string; brand: B
     <div className="grid max-w-5xl gap-5">
       <section className="rounded-xl border bg-white p-5">
         <h2 className="text-sm font-bold">Logo</h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">Shown in the sidebar and on invoices, quotes, statements and receipts. PNG, JPG, WebP or SVG, under 1 MB. A wide logo on a transparent background works best.</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Shown in the top bar and on invoices, quotes, statements and receipts. PNG, JPG, WebP or SVG, under 1 MB. A wide logo on a transparent background works best.</p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <div className="flex h-20 w-48 items-center justify-center rounded-lg border border-dashed bg-white p-2">
             {logoUrl ? (
@@ -146,7 +146,7 @@ export function LookAndFeel({ token, brand, logoUrl }: { token: string; brand: B
               <span className="text-xs text-muted-foreground">No logo yet</span>
             )}
           </div>
-          <div className="flex h-20 w-48 flex-col overflow-hidden rounded-lg border" style={{ background: sidebarBg }} aria-label="How the sidebar looks">
+          <div className="flex h-20 w-48 flex-col overflow-hidden rounded-lg border" style={{ background: sidebarBg }} aria-label="How the menu looks">
             <span className="flex h-9 shrink-0 items-center border-b bg-white px-3">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- the practice's own uploaded logo
@@ -214,13 +214,13 @@ export function LookAndFeel({ token, brand, logoUrl }: { token: string; brand: B
         </div>
         <div className="mt-5 flex flex-wrap items-end gap-6 border-t pt-5">
           <ColourField label="Main colour (buttons, links, highlights)" value={draft.primary} onChange={(primary) => setDraft({ ...draft, palette: "custom", primary })} />
-          <ColourField label="Sidebar colour" value={draft.sidebar} onChange={(sidebar) => setDraft({ ...draft, palette: "custom", sidebar })} />
+          <ColourField label="Navigation colour" value={draft.sidebar} onChange={(sidebar) => setDraft({ ...draft, palette: "custom", sidebar })} />
         </div>
         {problem ? <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900">{problem}</p> : null}
 
         <div className="mt-5 grid gap-5 border-t pt-5 md:grid-cols-2">
           <div>
-            <p className="mb-2 text-[13px] font-medium">Sidebar style</p>
+            <p className="mb-2 text-[13px] font-medium">Navigation style</p>
             <div className="grid grid-cols-3 gap-2">
               {SIDEBARS.map((option) => {
                 const bg = option.id === "light" ? "#ffffff" : option.id === "brand" ? draft.primary : draft.sidebar;
